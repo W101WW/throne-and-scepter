@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>王座与权杖 · 大战略</title>
+<link rel="preconnect" href="https://miaoda.feishu.cn">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Cinzel:wght@500;600;700&display=swap">
+<style>/*__CSS__*/</style>
+</head>
+<body class="pre-game">
+<div id="app">
+  <div id="tipBox" class="tip-box hidden"></div>
+  <!-- ===== 顶栏 ===== -->
+  <header id="topbar">
+    <div class="tb-left">
+      <div id="flagBox" class="flag"><span id="flagText">AL</span></div>
+      <div class="tb-country">
+        <div id="countryName">阿尔多利亚王国</div>
+        <div id="countrySub">伊利里亚大陆</div>
+      </div>
+    </div>
+    <div class="tb-center">
+      <div id="dateLabel">1444年一月</div>
+      <div id="speedBox" class="speed-box">
+        <button class="spd" data-speed="0" title="暂停（空格）">❚❚</button>
+        <button class="spd" data-speed="1" title="慢速">▶</button>
+        <button class="spd" data-speed="2" title="中速">▶▶</button>
+        <button class="spd" data-speed="3" title="快速">▶▶▶</button>
+        <button id="speedCycle" class="spd speed-cycle mobile-only" title="切换速度">1×</button>
+      </div>
+    </div>
+    <div class="tb-right">
+      <div class="res" title="国库与月收支">
+        <span class="res-lbl">国库</span>
+        <span class="res-val" id="resGold">0</span>
+        <span class="res-sub" id="resIncome">+0</span>
+      </div>
+      <div class="res" title="人力储备与月增长">
+        <span class="res-lbl">人力</span>
+        <span class="res-val" id="resMp">0</span>
+        <span class="res-sub" id="resMpGain">+0</span>
+      </div>
+      <div class="res" title="稳定度影响收入与叛乱">
+        <span class="res-lbl">稳定</span>
+        <span class="res-val" id="resStab">+1</span>
+        <span class="res-sub" id="resStabSub">稳固</span>
+      </div>
+      <div class="res prestige-res" title="威望影响外交与合法性">
+        <span class="res-lbl">威望</span>
+        <span class="res-val" id="resPrestige">0</span>
+        <span class="res-sub" id="resPrestigeSub">无名</span>
+      </div>
+      <div class="res" title="战争疲劳会削弱经济">
+        <span class="res-lbl">疲惫</span>
+        <span class="res-val" id="resWe">0.0</span>
+        <span class="res-sub" id="resWeSub">安宁</span>
+      </div>
+      <button id="btnMobileNation" class="icon-btn mobile-only" title="国家面板">国</button>
+      <button id="btnMobileProv" class="icon-btn mobile-only" title="详情面板">详</button>
+      <button id="btnSound" class="icon-btn" title="氛围音乐">♪</button>
+      <button id="btnMenu" class="icon-btn" title="菜单">☰</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <button id="leftPeek" class="left-peek" title="展开国情面板" aria-label="展开国情面板"><span>国情</span><i>›</i></button>
+    <!-- ===== 左侧国家面板 ===== -->
+    <aside id="leftPanel">
+      <button id="leftCollapse" class="left-collapse" title="收起国情面板" aria-label="收起国情面板">‹</button>
+      <div class="sheet-head mobile-only">
+        <span class="sheet-grip"></span>
+        <span id="sheetTitle">国情</span>
+        <button id="btnCloseSheet" class="sheet-close" title="收起面板">×</button>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-tab="nation">国情</button>
+        <button class="tab" data-tab="court">宫廷</button>
+        <button class="tab" data-tab="economy">经济</button>
+        <button class="tab" data-tab="military">军事</button>
+        <button class="tab" data-tab="diplo">外交</button>
+        <button class="tab" data-tab="intel">情报</button>
+        <button class="tab" data-tab="tech">科技</button>
+        <button class="tab" data-tab="focus">国策</button>
+      </div>
+      <div id="leftContent" class="panel-content"></div>
+    </aside>
+
+    <!-- ===== 地图 ===== -->
+    <section id="mapArea">
+      <canvas id="mapCanvas"></canvas>
+      <div id="mapModes" class="map-modes">
+        <button class="mode-btn active" data-mode="political" title="政治地图：国家疆域与边境">政治</button>
+        <button class="mode-btn" data-mode="terrain" title="地形地图：平原、丘陵、山地、森林">地形</button>
+        <button class="mode-btn" data-mode="dev" title="发展地图：各省发展度">发展</button>
+        <button class="mode-btn" data-mode="religion" title="宗教地图：天主教、东正教、伊斯兰教">宗教</button>
+        <button class="mode-btn" data-mode="culture" title="文化地图：文化分布">文化</button>
+        <button class="mode-btn" data-mode="trade" title="贸易地图：贸易品分布">贸易</button>
+        <button class="mode-btn" data-mode="node" title="商路地图：贸易节点与商路">商路</button>
+        <button class="mode-btn" data-mode="inst" title="思潮地图：文艺复兴、印刷术、全球贸易">思潮</button>
+        <button class="mode-btn" data-mode="war" title="战争地图：你的盟友、交战方与中立国">战争</button>
+        <button class="mode-btn" data-mode="unrest" title="叛乱地图：动乱与叛军">叛乱</button>
+      </div>
+      <div id="alertBar" class="alert-bar hidden"></div>
+      <div id="outliner" class="outliner hidden">
+        <div class="out-head">
+          <span class="out-title">视野</span>
+          <div class="out-tabs">
+            <button class="out-tab active" data-out="army">军队</button>
+            <button class="out-tab" data-out="navy">海军</button>
+            <button class="out-tab" data-out="war">战争</button>
+            <button class="out-tab" data-out="rebel">叛乱</button>
+          </div>
+          <button id="outToggle" class="out-toggle" title="收起/展开">▾</button>
+        </div>
+        <div id="outBody" class="out-body"></div>
+      </div>
+      <div id="zoomCtrl" class="zoom-ctrl">
+        <button id="miniToggle" title="显示/隐藏小地图">▦</button>
+        <button id="zoomIn" title="放大">＋</button>
+        <button id="zoomOut" title="缩小">－</button>
+        <button id="zoomHome" title="回到全图">⌂</button>
+        <button id="legendToggle" class="legend-toggle mobile-only" title="地图图例">图例</button>
+      </div>
+      <div id="hoverTip" class="hover-tip hidden"></div>
+      <div id="mapHint" class="map-hint hidden"></div>
+      <div id="miniWrap" class="mini-wrap">
+        <div class="mini-head"><span>全境</span><b id="miniView">视窗</b></div>
+        <canvas id="miniMap" width="312" height="184" title="点击小地图快速跳转"></canvas>
+      </div>
+    </section>
+
+    <!-- ===== 右侧详情面板 ===== -->
+    <aside id="rightPanel" class="hidden">
+      <div class="sheet-head mobile-only">
+        <span class="sheet-grip"></span>
+        <span id="sheetTitleRight">详情</span>
+        <button id="btnCloseRight" class="sheet-close" title="收起面板">×</button>
+      </div>
+      <div id="rightContent" class="panel-content"></div>
+    </aside>
+  </main>
+
+  <div id="mobileScrim"></div>
+  <nav id="mobileNav" class="mobile-nav">
+    <button data-nav="nation"><b>♛</b><span>国家</span></button>
+    <button data-nav="court"><b>♜</b><span>宫廷</span></button>
+    <button data-nav="economy"><b>◈</b><span>经济</span></button>
+    <button data-nav="military"><b>⚔</b><span>军事</span></button>
+    <button data-nav="diplo"><b>✉</b><span>外交</span></button>
+    <button data-nav="intel"><b>◉</b><span>情报</span></button>
+    <button data-nav="tech"><b>▤</b><span>科技</span></button>
+    <button data-nav="focus"><b>⚑</b><span>国策</span></button>
+  </nav>
+  <div id="toasts"></div>
+  <div id="focusOverlay" class="focus-overlay hidden"></div>
+  <div id="modalRoot"></div>
+
+  <!-- ===== 开始界面 ===== -->
+  <div id="startScreen" class="screen">
+    <div id="startArt" class="start-art"></div>
+    <div class="start-vignette"></div>
+    <div class="start-inner">
+      <div class="crown-mark">♛</div>
+      <div class="game-title">王座与权杖</div>
+      <div class="game-sub">THRONE &amp; SCEPTER</div>
+      <div class="tagline">伊利里亚大陆与大洋 · 1444 — 1600</div>
+      <div class="start-menu">
+        <button id="btnNew" class="menu-btn primary">开始新游戏</button>
+        <button id="btnContinue" class="menu-btn">继续游戏</button>
+        <button id="btnHelpStart" class="menu-btn">玩法说明</button>
+      </div>
+      <div class="start-foot">按月推进 · 随时暂停 · 由你执掌一个国家的命运</div>
+      <div class="start-version">V30.0 · 四十四国 · 列强与城邦</div>
+    </div>
+  </div>
+
+  <!-- ===== 国家选择：整幅地图，直接在版图上点选 ===== -->
+  <div id="nationScreen" class="screen hidden">
+    <canvas id="nationMap"></canvas>
+    <canvas id="nationGlow"></canvas>
+    <div id="nationMarkers" class="nation-markers"></div>
+    <div class="nation-top">
+      <button id="btnBackStart" class="link-btn">← 返回主菜单</button>
+      <div class="nation-title">
+        <div class="nt-kicker">THE ILLYRIAN CONTINENT · 1444</div>
+        <h2>选择你的国家</h2>
+        <p>滚轮缩放 · 拖动平移 · 点击版图或盾徽</p>
+      </div>
+      <div class="nation-count">四十四国 · 四大超级大国 · 六区域强国 · 七极小国（含两座单省城邦）· 两座纯岛国</div>
+    </div>
+    <aside class="nation-panel">
+      <div class="nation-panel-head">
+        <span>THE CROWN &amp; SCEPTRE</span>
+        <b>王冠与权柄</b>
+      </div>
+      <div id="nationDetail" class="nation-detail">
+        <div class="nd-empty">将鼠标移到国家上查看详情</div>
+      </div>
+    </aside>
+    <div id="nationHover" class="nation-hover hidden"></div>
+    <div class="nation-zoom" aria-label="地图缩放">
+      <button id="nationZoomIn" title="放大">+</button>
+      <button id="nationZoomOut" title="缩小">−</button>
+      <button id="nationZoomReset" title="回到全图">⟲</button>
+    </div>
+    <div class="nation-foot">
+      <span>★ 越多，开局越艰难 · 点击盾徽查看国情、君主与独特使命</span>
+      <button id="nationRandom" class="nation-random">随机王冠</button>
+    </div>
+  </div>
+</div>
+
+<script>/*__DATA__*/</script>
+<script>/*__ENGINE__*/</script>
+<script>/*__UI__*/</script>
+</body>
+</html>

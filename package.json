@@ -1,0 +1,13 @@
+{
+  "name": "throne-and-scepter",
+  "version": "30.0.0",
+  "private": true,
+  "description": "《王座与权杖》——44 国大战略网页游戏：多格省份、道路与独立山地猎兵、国策树、海战与登陆、情报迷雾。",
+  "scripts": {
+    "build": "node build.js",
+    "test": "node tests/v23_engine.js && node tests/v28_engine.js && node tests/v30_engine.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
